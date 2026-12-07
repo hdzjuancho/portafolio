@@ -1,0 +1,10 @@
+7.Acercamientos técnicos
+
+
+The initial experimentation using TouchDesigner revealed technical difficulties that I had not initially anticipated. The tracking provided by MediaPipe is expressed in Cartesian coordinates, whereas the 3D model's rig requires an interpretation in polar coordinates.
+
+In a second iteration connecting MediaPipe with Blender, issues arose regarding how the model's weights were interpreted, forcing me to manually assign which bone controlled which part of the model.
+
+Although the difficulties in both initially explored software programs could have been resolved, during my research I found tools used by content creators working with digital avatars that already solved these exact problems.
+
+Among the various tools used by so-called VTubers, XRAnimator emerged as the closest alternative to the project's needs, leading me to reconsider the choice of conventional digital art software.
