@@ -16,7 +16,7 @@
     </a>
 
     <!-- Sección de Obras (Conserva tu diseño manual asimétrico y superpuesto original) -->
-    <section style="max-height: 2452px; height: 1915px;" id="obras" class="obras-section">
+    <section id="obras" class="obras-section">
         <header class="obras-header">
             <h2>JUANCHO HERNANDEZ</h2>
             <nav class="nav-links">
@@ -51,7 +51,7 @@
             </article>
 
             <article class="obra-item">
-                <img src="img/obras/lvpns/1.jpg" a  lt="La verdad, preferiría no sentir">
+                <img src="img/obras/lvpns/1.jpg" alt="La verdad, preferiría no sentir">
                 <div class="obra-overlay">
                     <h3>La verdad, preferiría no sentir</h3>
                 </div>
@@ -72,7 +72,7 @@
             </article>
             
               <article class="obra-item">
-                <img src="img/obras/careculos/1.webp" alt="El    libro de los careculos">
+                <img src="img/obras/careculos/1.webp" alt="El libro de los careculos">
                 <div style="flex-direction: row;" class="obra-overlay">
                     <h3>El libro de los careculos</h3>
                 </div>
@@ -94,7 +94,7 @@
         </div>
     </section>
     
-    <!-- Sección de Modelos 3D (Usa el nuevo diseño denso y automático para tus 22 imágenes) -->
+    <!-- Sección de Modelos 3D (Usa el nuevo diseño denso y automático para tus imágenes) -->
     <section id="modelos-3d" class="obras-section">
         <header class="obras-header">
             <h2>3D</h2>
@@ -104,25 +104,57 @@
         <div class="collage-3d" id="contenedor-3d"></div>
     </section>
 
-    <!-- Script automatizado para inyectar las 22 imágenes en la sección 3D -->
+    <!-- Script automatizado para inyectar las imágenes en la sección 3D -->
     <script>
         const totalModelos3D = 26; // Cambia este número si en el futuro necesitas más
         const contenedor3D = document.getElementById('contenedor-3d');
 
+        // Carga las imágenes un poco ANTES de que entren en pantalla
+        // (1200px de margen) y nunca las descarga después.
+        const observer = 'IntersectionObserver' in window
+            ? new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    const img = entry.target.querySelector('img');
+                    cargarImagen(img);
+                    observer.unobserve(entry.target);
+                });
+            }, { rootMargin: '1200px 0px' })
+            : null;
+
+        function cargarImagen(img) {
+            img.src = img.dataset.src;
+            // decode() prepara la imagen antes de mostrarla: aparece suave, sin parpadeo
+            img.decode()
+                .catch(() => {})
+                .then(() => img.classList.add('loaded'));
+        }
+
         for (let i = 1; i <= totalModelos3D; i++) {
             const article = document.createElement('article');
             article.className = 'obra-item-3d';
-            
+
             article.innerHTML = `
-                <img src="img/3d/${i}.webp" alt="Modelo 3D ${i}">
+                <img data-src="img/3d/${i}.webp" alt="Modelo 3D ${i}" decoding="async">
                 <div class="obra-overlay">
                     <h3></h3>
                 </div>
             `;
-            
+
+            const img = article.querySelector('img');
+            img.addEventListener('error', () => {
+                console.warn('No se pudo cargar:', img.dataset.src);
+            });
+
             contenedor3D.appendChild(article);
+
+            if (observer) observer.observe(article);
+            else cargarImagen(img); // navegadores antiguos
         }
     </script>
+
+    <!-- Efecto cortinilla (portada que sube) -->
+    <script src="cortinilla.js"></script>
 
 </body>
 </html>

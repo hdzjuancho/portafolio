@@ -16,13 +16,65 @@ body {
     overflow-x: hidden;
 }
 
+/* --- TRANSICIÓN ENTRE PÁGINAS (zoom desde 0, desde el centro) --- */
+/* Entrada: la página crece desde el centro de la pantalla hasta su tamaño normal.
+   transicion.js ajusta el origen si se llega a un ancla (ej. index.html#obras).
+   "backwards" (y no "forwards") para que al terminar no bloquee la salida. */
+body {
+    transform-origin: 50% 50vh;
+    animation: paginaEntra 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+@keyframes paginaEntra {
+    from { opacity: 0; transform: scale(0); }
+    to   { opacity: 1; transform: scale(1); }
+}
+
+/* Portada -> Obras: la sección crece desde el centro con la misma animación.
+   transicion.js pone esta clase un instante al hacer clic en la portada. */
+.zoom-seccion {
+    transform-origin: 50% 50vh;
+    animation: paginaEntra 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+/* Salida entre páginas: solo un fundido; la clase la pone transicion.js */
+body.saliendo {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body, .zoom-seccion { animation: none; }
+    body.saliendo { transition: none; }
+}
+
+/* --- FADE-IN DE IMÁGENES AL CARGAR --- */
+/* transicion.js pone .cargando mientras la imagen descarga y .fade-listo al terminar */
+.cargando {
+    opacity: 0;
+}
+
+img.fade-listo {
+    transition: opacity 0.7s ease;
+}
+
+/* Las fotos de la bitácora conservan las transiciones de arrastre */
+.draggable-img-wrapper.fade-listo {
+    transition: box-shadow 0.2s ease, transform 0.2s ease, opacity 0.7s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    img.fade-listo,
+    .draggable-img-wrapper.fade-listo { transition: none; }
+}
+
 /* Estilos de la portada */
 .hero {
     height: 100vh;
     width: 100%;
     background-image: url('img/portada.webp');
-    background-size: contain;
-    background-position: center;
+    background-size: cover;
+    background-position: center 100%;
     background-repeat: no-repeat;
 
     display: flex;
@@ -33,6 +85,10 @@ body {
     text-decoration: none;
     color: inherit;
     cursor: pointer;
+
+    /* Cortinilla: la portada queda por encima de la sección de obras */
+    position: relative;
+    z-index: 2;
 }
 
 .hero-content {
@@ -45,6 +101,10 @@ body {
     font-size: 1.5rem;
     letter-spacing: 1px;
     font-weight: 500;
+    /* Parallax del texto: cortinilla.js actualiza estas variables al hacer scroll */
+    transform: translateY(var(--texto-y, 0px));
+    opacity: var(--texto-o, 1);
+    will-change: transform, opacity;
 }
 
 @keyframes aparecerSubiendo {
@@ -64,6 +124,14 @@ body {
     padding: 58px 4%;
     max-width: 1839px;
     margin: 2px auto;
+}
+
+/* Cortinilla: la sección de obras se desliza por debajo de la portada */
+#obras {
+    position: relative;
+    z-index: 1;
+    background-color: #ffffff; /* opaco, para que no se transparente la portada */
+    will-change: transform;
 }
 
 .obras-header {
@@ -166,9 +234,25 @@ body {
 
 
 /* --- COLLAGE 2: MODELOS 3D --- */
+/* Sección 3D a pantalla completa, sin márgenes laterales */
+#modelos-3d {
+    max-width: none;
+    width: 100%;
+    padding-left: 0;
+    padding-right: 0;
+    margin-left: 0;
+    margin-right: 0;
+}
+
+/* El encabezado mantiene su margen para que no quede pegado al borde */
+#modelos-3d .obras-header {
+    margin-left: 4%;
+    margin-right: 4%;
+}
+
 .collage-3d {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(241px, 1fr));
     gap: 0px; 
     position: relative;
 }
@@ -178,6 +262,9 @@ body {
     cursor: pointer;
     overflow: hidden;
     z-index: 1;
+    isolation: isolate;
+    aspect-ratio: 3 / 4;   /* proporción fija para todas las tarjetas */
+    background: #f2f2f2;
 }
 
 .obra-item-3d:hover {
@@ -189,11 +276,17 @@ body {
     height: 100%;
     object-fit: cover;
     display: block;
-    transition: transform 0.4s ease;
+    opacity: 0;
+    transition: opacity 0.5s ease, transform 0.4s ease;
+}
+
+.obra-item-3d img.loaded {
+    opacity: 1;
 }
 
 .obra-item-3d:hover img {
     transform: scale(1.5);
+    will-change: transform; /* solo mientras se hace hover, no en las 26 a la vez */
 }
 
 .obra-item-3d .obra-overlay {
@@ -221,6 +314,10 @@ body {
 
 .obra-item-3d:hover .obra-overlay {
     opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .obra-item-3d img { transition: none; }
 }
 
 
@@ -348,62 +445,118 @@ body {
     pointer-events: none;
 }
 
-/* Adaptación a dispositivos móviles */
+/* --- ADAPTACIÓN MÓVIL UNIFICADA --- */
 @media (max-width: 900px) {
-    .bitacora-container {
-        padding: 0 20px;
+    .hero {
+        height: 100dvh;
+        background-size: cover;
+        background-position: center center; /* Puedes ajustar esto (ej. 30% center) si el elemento principal queda fuera de cuadro */
     }
-    
+    .obras-section {
+        min-height: auto;
+        height: auto !important;
+        max-height: none !important;
+        padding: 36px 5%;
+    }
+
+    .obras-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+        margin-bottom: 28px;
+    }
+
+    .nav-links {
+        flex-wrap: wrap;
+        gap: 14px 20px;
+    }
+
+    .nav-links a {
+        font-size: 0.98rem;
+    }
+
+    /* Collage de Obras: grilla compacta de 2 columnas sin huecos ni desbordes */
+    .obras-collage {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-rows: auto;
+        gap: 12px;
+        align-items: stretch;
+    }
+
+    .obras-collage .obra-item,
+    .obras-collage .obra-item:nth-child(n) {
+        grid-column: auto !important;
+        grid-row: auto !important;
+        margin-top: 0 !important;
+        width: 100%;
+    }
+
+    .obra-item img {
+        width: 100%;
+        height: 190px;
+        object-fit: cover;
+    }
+
+    /* Título visible o accesible en toque sin depender solo de hover */
+    .obra-overlay {
+        opacity: 1;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.15));
+        align-items: flex-end;
+        padding: 10px;
+    }
+
+    .obra-overlay h3 {
+        font-size: 0.85rem;
+        line-height: 1.25;
+    }
+
+    /* Collage 3D: 3 columnas densas en móvil */
+    #modelos-3d .obras-header {
+        margin-left: 5%;
+        margin-right: 5%;
+    }
+
+    .collage-3d {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    /* Bitácora en móvil */
+    .bitacora-container {
+        padding: 0;
+        gap: 48px;
+        margin-top: 20px;
+        margin-bottom: 60px;
+    }
+
+    .bitacora-post {
+        min-height: auto;
+        padding-bottom: 36px;
+    }
+
+    .post-text-side {
+        padding: 12px 4px;
+        box-shadow: none;
+    }
+
     .post-media-interactive {
         position: relative;
+        top: 0;
         height: auto;
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
-        margin-bottom: 30px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 24px;
+        pointer-events: auto;
     }
-    
+
     .draggable-img-wrapper,
     .draggable-img-wrapper.img-horizontal,
-    .draggable-img-wrapper.img-vertical {
+    .draggable-img-wrapper.img-vertical,
+    .draggable-img-wrapper.img-video {
         position: relative !important;
         left: 0 !important;
         top: 0 !important;
         width: 100% !important;
     }
-}
-
-/* --- ESTILO PARA EL PDF ADJUNTO EN LA BITÁCORA --- */
-.post-pdf-link {
-    margin-top: 25px;
-    padding-top: 20px;
-    border-top: 1px solid #eaeaea;
-}
-
-.post-pdf-link a {
-    display: inline-block;
-    text-decoration: none;
-    color: #000000;
-    font-size: 0.95rem;
-    font-weight: 500;
-    letter-spacing: 0.5px;
-    border-bottom: 1px solid #000000;
-    padding-bottom: 2px;
-    transition: opacity 0.2s ease;
-}
-
-.post-pdf-link a:hover {
-    opacity: 0.6;
-}
-/* --- ESTILOS PARA VIDEOS ADJUNTOS EN LA BITÁCORA --- */
-.draggable-img-wrapper video {
-    width: 100%;
-    height: auto;
-    display: block;
-    pointer-events: none; /* Evita que el video interfiera con el arrastre del mouse */
-}
-
-.draggable-img-wrapper.img-video {
-    width: 380px; /* Tamaño predeterminado para los videos flotantes */
-    background: #000000;
 }
