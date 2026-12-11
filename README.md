@@ -2,5 +2,5 @@
 
 # 
 
-# Portafolio personal y bitácora interactiva de arte digital, instalaciones audiovisuales y experimentación web.
+# https://hdzjuancho.github.io/portafolio/
 
