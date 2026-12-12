@@ -61,6 +61,8 @@
         // Cortinilla: en s = 0 la sección está subida (oculta tras la portada);
         // en s = alturaHero llega a su posición natural (sin transform).
         obras.style.transform = s >= alturaHero ? '' : `translate3d(0, ${s - alturaHero}px, 0)`;
+        // Capa propia solo mientras se usa; mantenerla siempre consume memoria y laguea
+        obras.style.willChange = s >= alturaHero ? 'auto' : 'transform';
 
         // Parallax del texto: contrarresta parte del scroll y se desvanece
         const opacidad = Math.max(0, 1 - s / (alturaHero * DESVANECER_EN));
@@ -115,8 +117,20 @@
         if (animando) requestAnimationFrame(paso);
     }
 
+    // La inercia solo actúa en la zona de la cortinilla (la portada). Más abajo se deja
+    // el scroll nativo del navegador, que va por el hilo de composición y es mucho
+    // más fluido con muchas imágenes (sección 3D).
+    const heroZona = document.querySelector('.hero');
+    const zona = () => (heroZona ? heroZona.offsetHeight : 0);
+
     window.addEventListener('wheel', (e) => {
         if (e.ctrlKey) return; // zoom del navegador
+        if (!heroZona) return;
+        if (!animando) {
+            const y = window.scrollY;
+            if (y > zona() + 1) return;                    // ya pasó la portada: nativo
+            if (y >= zona() - 1 && e.deltaY > 0) return;   // en el borde bajando: nativo
+        }
         e.preventDefault();
 
         let delta = e.deltaY;
@@ -125,7 +139,7 @@
 
         // Si el scroll cambió por otro medio, parte de la posición real
         if (!animando) actual = window.scrollY;
-        objetivo = limitar((animando ? objetivo : actual) + delta * VELOCIDAD);
+        objetivo = Math.min(limitar((animando ? objetivo : actual) + delta * VELOCIDAD), zona());
 
         if (!animando) {
             animando = true;

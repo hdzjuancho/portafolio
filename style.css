@@ -131,7 +131,6 @@ img.fade-listo {
     position: relative;
     z-index: 1;
     background-color: #ffffff; /* opaco, para que no se transparente la portada */
-    will-change: transform;
 }
 
 .obras-header {
