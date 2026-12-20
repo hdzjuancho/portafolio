@@ -283,6 +283,7 @@ img.fade-listo {
     object-fit: cover;
     display: block;
     opacity: 0;
+    transform-origin: var(--pan-x, 50%) var(--pan-y, 50%); /* prueba: pivote en el cursor */
     transition: opacity 0.5s ease, transform 0.4s ease;
 }
 
@@ -291,7 +292,7 @@ img.fade-listo {
 }
 
 .obra-item-3d:hover img {
-    transform: scale(1.5);
+    transform: scale(1.6);
     will-change: transform; /* solo mientras se hace hover, no en las 26 a la vez */
 }
 

@@ -171,6 +171,18 @@
             if (observer) observer.observe(article);
             else cargarImagen(img); // navegadores antiguos
         }
+
+        // --- PRUEBA: zoom 3D pivotando en el cursor (borrar este bloque para revertir) ---
+        contenedor3D.addEventListener('pointermove', (e) => {
+            if (e.pointerType !== 'mouse') return;
+            const card = e.target.closest('.obra-item-3d');
+            if (!card) return;
+            const rect = card.getBoundingClientRect();
+            const x = Math.min(100, Math.max(0, ((e.clientX - rect.left) / rect.width) * 100));
+            const y = Math.min(100, Math.max(0, ((e.clientY - rect.top) / rect.height) * 100));
+            card.style.setProperty('--pan-x', `${x.toFixed(2)}%`);
+            card.style.setProperty('--pan-y', `${y.toFixed(2)}%`);
+        });
     </script>
 
     <!-- Efecto cortinilla (portada que sube) -->
