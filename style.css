@@ -187,6 +187,13 @@ img.fade-listo {
     transform: scale(1.03);
 }
 
+.obra-link {
+    display: block;
+    position: relative;
+    color: inherit;
+    text-decoration: none;
+}
+
 .obra-item img {
     width: 100%;
     height: auto;
@@ -444,6 +451,226 @@ img.fade-listo {
     pointer-events: none;
 }
 
+/* --- PÁGINA INDIVIDUAL DE OBRA --- */
+.obra-detalle {
+    display: flex;
+    flex-direction: column;
+    gap: 64px;
+}
+
+.obra-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 48px 64px;
+    align-items: start;
+}
+
+.obra-info {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+}
+
+.obra-titulo {
+    font-family: inherit;
+    font-size: clamp(2rem, 3.8vw, 3.3rem);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: 1px;
+    color: #000000;
+    margin-bottom: 18px;
+}
+
+.obra-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 28px;
+}
+
+.obra-meta:empty,
+.obra-meta:not(:has(> :not([hidden]))) {
+    margin-bottom: 0;
+}
+
+.obra-tecnica,
+.obra-anio {
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.45;
+    color: #111111;
+}
+
+.obra-anio {
+    color: #555555;
+}
+
+.obra-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 58ch;
+}
+
+.obra-texto p {
+    font-size: 1.02rem;
+    line-height: 1.75;
+    color: #3a3a3a;
+    font-weight: 400;
+}
+
+.obra-pdf {
+    margin-top: 28px;
+}
+
+.obra-pdf a {
+    display: inline-block;
+    padding: 10px 18px;
+    border: 1px solid #000000;
+    color: #000000;
+    text-decoration: none;
+    font-size: 0.92rem;
+    letter-spacing: 0.4px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.obra-pdf a:hover {
+    background-color: #000000;
+    color: #ffffff;
+}
+
+.obra-portada img,
+.obra-portada video {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.obra-img-clicable {
+    cursor: zoom-in;
+}
+
+.obra-galeria {
+    column-count: 2;
+    column-gap: 24px;
+    margin-bottom: -24px;
+}
+
+.obra-galeria:empty {
+    display: none;
+}
+
+.obra-galeria-item {
+    margin: 0 0 24px;
+    break-inside: avoid;
+}
+
+.obra-galeria-video {
+    column-span: all;
+}
+
+.obra-galeria-item img,
+.obra-galeria-item video {
+    width: 100%;
+    height: auto;
+    display: block;
+    background: #f5f5f5;
+}
+
+.obra-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    border-top: 1px solid #e0e0e0;
+    padding-top: 28px;
+    margin-top: 16px;
+}
+
+.obra-nav-link {
+    text-decoration: none;
+    color: #000000;
+    font-size: 0.95rem;
+    letter-spacing: 0.3px;
+    transition: opacity 0.2s ease;
+}
+
+.obra-nav-link:hover {
+    opacity: 0.55;
+}
+
+.obra-nav-volver {
+    color: #555555;
+    white-space: nowrap;
+}
+
+.obra-nav-next {
+    text-align: right;
+}
+
+/* Lightbox de imágenes */
+.lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background-color: rgba(0, 0, 0, 0.92);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 36px 64px;
+}
+
+.lightbox[hidden] {
+    display: none;
+}
+
+.lightbox-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.lightbox-close,
+.lightbox-prev,
+.lightbox-next {
+    position: fixed;
+    background: none;
+    border: none;
+    color: #ffffff;
+    cursor: pointer;
+    line-height: 1;
+    padding: 10px 14px;
+    opacity: 0.8;
+    transition: opacity 0.2s ease;
+}
+
+.lightbox-close:hover,
+.lightbox-prev:hover,
+.lightbox-next:hover {
+    opacity: 1;
+}
+
+.lightbox-close {
+    top: 16px;
+    right: 20px;
+    font-size: 2.2rem;
+}
+
+.lightbox-prev {
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 3rem;
+}
+
+.lightbox-next {
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 3rem;
+}
+
 /* --- ADAPTACIÓN MÓVIL UNIFICADA --- */
 @media (max-width: 900px) {
     .hero {
@@ -557,5 +784,43 @@ img.fade-listo {
         left: 0 !important;
         top: 0 !important;
         width: 100% !important;
+    }
+
+    /* Página individual de obra en móvil */
+    .obra-detalle {
+        gap: 36px;
+    }
+
+    .obra-hero {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+
+    .obra-titulo {
+        font-size: 2rem;
+    }
+
+    .obra-galeria {
+        column-count: 1;
+        margin-bottom: -16px;
+    }
+
+    .obra-galeria-item {
+        margin-bottom: 16px;
+    }
+
+    .obra-nav {
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+
+    .obra-nav-volver {
+        order: -1;
+        width: 100%;
+        text-align: center;
+    }
+
+    .lightbox {
+        padding: 48px 16px;
     }
 }

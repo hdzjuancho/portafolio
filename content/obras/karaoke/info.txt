@@ -1,0 +1,11 @@
+titulo: Karaoke viral
+tecnica:
+anio:
+pdf:
+portada: 3.webp
+medios:
+1.webp
+2.webp
+4.webp
+---
+Escribe aquí la descripción de la obra. Cada párrafo separado por una línea en blanco se mostrará como un párrafo aparte.

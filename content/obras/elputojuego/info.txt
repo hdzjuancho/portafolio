@@ -1,0 +1,11 @@
+titulo: El puto juego
+tecnica:
+anio:
+pdf:
+portada: 2.webp
+medios:
+1.webp
+3.webp
+4.webp
+---
+Escribe aquí la descripción de la obra. Cada párrafo separado por una línea en blanco se mostrará como un párrafo aparte.

@@ -1,0 +1,11 @@
+titulo: Like para parte 2
+tecnica:
+anio:
+pdf:
+portada: 1.webp
+medios:
+2.webp
+3.webp
+4.webp
+---
+Escribe aquí la descripción de la obra. Cada párrafo separado por una línea en blanco se mostrará como un párrafo aparte.

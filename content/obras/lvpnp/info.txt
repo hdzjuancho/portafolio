@@ -1,0 +1,15 @@
+titulo: La verdad, preferiría no pensar
+tecnica:
+anio:
+pdf:
+portada: 1.webp
+medios:
+2.webp
+3.webp
+4.webp
+5.webp
+6.webp
+7.mp4
+8.mp4
+---
+Escribe aquí la descripción de la obra. Cada párrafo separado por una línea en blanco se mostrará como un párrafo aparte.
